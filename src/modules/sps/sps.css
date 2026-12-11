@@ -1,0 +1,19 @@
+/* SPS-NEMS styles. Tailwind itself comes from src/index.css (its content glob covers src/**),
+   so this file only carries the print/watermark rules the SPS reports rely on. */
+.print-only { display: none; }
+.watermark {
+  position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+  pointer-events: none; font-size: 40px; font-weight: 700; color: rgba(0, 0, 0, 0.07);
+  transform: rotate(-30deg); white-space: nowrap; z-index: 100;
+}
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .watermark { display: flex !important; }
+  body { background: #fff; }
+  /* Hide the bfda-web shell (sidebar, banners) and let the page flow across sheets. */
+  body:has(.sps-module) aside,
+  body:has(.sps-module) .lg\:hidden { display: none !important; }
+  body:has(.sps-module) .h-screen { height: auto !important; overflow: visible !important; }
+  body:has(.sps-module) main { overflow: visible !important; padding: 0 !important; background: none !important; }
+}
