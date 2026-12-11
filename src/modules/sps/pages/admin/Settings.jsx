@@ -12,25 +12,18 @@ export default function Settings() {
   const act = useAction();
   const [f, setF] = useState({ ...db.settings });
   const [errors, setErrors] = useState({});
-  const save = () => {
-    const res = act(updateSettings, [f]);
-    setErrors(res.ok ? {} : res.error.fields || {});
-    if (res.ok) setF({ ...f });
-  };
-  const result = (ok, changed) => (ok && changed === false ? 'No changes to save' : null);
   const onSave = () => {
-    const res = act(updateSettings, [f], 'Settings saved; changes logged with before/after values');
-    setErrors(res.ok ? {} : res.error.fields || {});
-    const note = result(res.ok, res.result);
-    if (note) setErrors({ _note: note });
+    const res = act(updateSettings, [f]);
+    if (!res.ok) return setErrors(res.error.fields || {});
+    setErrors(res.result ? { _saved: 'Settings saved. Changes are logged in the audit trail with before and after values.' } : { _saved: 'No changes to save.' });
+    return undefined;
   };
-  void save;
 
   return (
     <div className="max-w-5xl">
       <PageHeader title="System Settings" subtitle="Business rules held as configuration, not code. Every change is audited with before and after values."
         actions={<Button icon={Save} onClick={onSave}>Save settings</Button>} />
-      {errors._note && <Alert className="mb-4">{errors._note}</Alert>}
+      {errors._saved && <Alert tone="green" className="mb-4">{errors._saved}</Alert>}
       {NUMBER_GROUPS.map(([title, fields]) => (
         <Card key={title} title={title} className="mb-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

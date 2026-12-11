@@ -54,5 +54,3 @@ export function highestClassLabel(db, enquiries) {
   return top.label;
 }
 
-export const maskEmail = (s = '') => s.replace(/^(.).*(@.*)$/, (_, a, d) => `${a}•••${d}`);
-export const maskPhone = (s = '') => (s.length > 2 ? `${'•'.repeat(s.length - 2)}${s.slice(-2)}` : s);

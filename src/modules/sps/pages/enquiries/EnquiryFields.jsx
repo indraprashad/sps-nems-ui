@@ -2,6 +2,7 @@ import { Alert, Field, Input, Select, Textarea } from '../../components/ui';
 import { codeOf, options } from '../../lib/masters';
 import { applyAutoCountries, channelLabel, dateLabel, lockedCountry, originCode } from '../../lib/enquiryRules';
 import { today, validateWtoSymbol } from '../../lib/utils';
+import WtoCheck from './WtoCheck';
 
 /** Origin-driven dynamic fields (FRD 5.3.3, 5.3.4 BR-2 BL1–BL11). */
 export default function EnquiryFields({ db, form, setForm, errors }) {
@@ -94,6 +95,7 @@ export default function EnquiryFields({ db, form, setForm, errors }) {
             hint="WTO document symbol incl. addenda/corrigenda/revisions, e.g. G/SPS/N/BTN/12/Add.1. Several enquiries may link to one notification.">
             <Input className="font-mono" value={form.notificationNo} onChange={(e) => update({ notificationNo: e.target.value.toUpperCase().replace(/ADD\./g, 'Add.').replace(/REV\./g, 'Rev.').replace(/CORR\./g, 'Corr.') })} />
           </Field>
+          <WtoCheck symbol={form.notificationNo} />
         </section>
       )}
 

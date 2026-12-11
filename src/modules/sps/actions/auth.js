@@ -1,4 +1,4 @@
-import { audit, alertManagers, sendEmail } from '../lib/audit';
+import { audit, alertManagersTpl, sendEmail } from '../lib/audit';
 import { nowIso, deviceName, CommitError } from '../lib/utils';
 import { checkThrottle, recordFailure, clearFailures } from './loginThrottle';
 
@@ -19,7 +19,7 @@ function startSession(db, user, method, deviceId) {
   const device = deviceName();
   const prev = { at: user.lastLoginAt, device: user.lastLoginDevice };
   if (user.roles.includes('MANAGER') && !user.knownDevices.includes(device)) {
-    alertManagers(db, 'Manager sign-in from a new device', `${user.name} signed in from ${device}.`, user.id);
+    alertManagersTpl(db, 'NEW_DEVICE_ALERT', { name: user.name, device }, user.id);
     user.knownDevices.push(device);
   }
   const now = nowIso();

@@ -1,4 +1,4 @@
-import { audit, alertManagers } from '../lib/audit';
+import { audit, alertManagersTpl } from '../lib/audit';
 import { CommitError } from '../lib/utils';
 
 /**
@@ -77,7 +77,7 @@ export function recordFailure(db, empId, deviceId, genericMessage) {
     dev.challenge = null;
     dev.nextAllowedAt = null;
     audit(db, null, 'ACCOUNT_LOCKED', 'session', `Employee ID ${empId} locked for ${minutes} min`);
-    if (acc.lockCount >= 2) alertManagers(db, 'Account locked repeatedly', `Employee ID ${empId} has been locked ${acc.lockCount} times.`);
+    if (acc.lockCount >= 2) alertManagersTpl(db, 'REPEATED_LOCK_ALERT', { empId, count: acc.lockCount });
     throw new CommitError(`Account locked for ${minutes} minutes after ${attempts} failed attempts. You can still sign in with Bhutan NDI.`);
   }
 

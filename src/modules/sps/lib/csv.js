@@ -1,6 +1,6 @@
 /** Small RFC 4180 CSV parser: quoted fields, escaped quotes, CRLF/LF, optional BOM. */
 export function parseCsv(text) {
-  const src = String(text).replace(/^﻿/, '');
+  const src = String(text).replace(/^\uFEFF/, '');
   const rows = [];
   let row = [];
   let field = '';

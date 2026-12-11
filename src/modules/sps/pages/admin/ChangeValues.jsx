@@ -1,7 +1,8 @@
 // Readable before/after values for change logs (instead of raw JSON).
 const NAMES = {
   name: 'Name', code: 'Code', active: 'Status', sortOrder: 'Order', effectiveFrom: 'Effective from',
-  effectiveTo: 'Effective to', parentId: 'Parent', replacedBy: 'Replaced by',
+  effectiveTo: 'Effective to', parentId: 'Parent', parent: 'Parent', replacedBy: 'Replaced by',
+  subject: 'Subject', body: 'Message',
 };
 const fmt = (k, v) => {
   if (k === 'active') return v ? 'Active' : 'Inactive';

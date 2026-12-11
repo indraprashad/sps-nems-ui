@@ -6,12 +6,12 @@ import { fmtDateTime } from '../../lib/utils';
 import { audit, verifyAuditChain } from '../../lib/audit';
 import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Table } from '../../components/ui';
 import AuditDiff from './audit/AuditDiff';
+import { actionLabel } from '../../lib/labels';
 import { exportAudit } from './audit/auditExport';
 
 const GROUPS = { session: 'Sign-in & sessions', user: 'Users', enquiry: 'Enquiries', followup: 'Follow-ups', master: 'Master data', settings: 'Settings', report: 'Reports & exports', password: 'Password resets', zest: 'ZESt', outbox: 'Email / SMS' };
 const EMPTY = { q: '', entity: '', userId: '', action: '', outcome: '', from: '', to: '' };
 const PAGE = 100;
-const plain = (a) => a.replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
 /** Audit trail viewer: filters, before/after, hash-chain verification and export (NFR 1.2.4). */
 export default function Audit() {
@@ -28,7 +28,7 @@ export default function Audit() {
     && (!f.from || a.at.slice(0, 10) >= f.from) && (!f.to || a.at.slice(0, 10) <= f.to)
     && (!f.q || `${a.action} ${a.detail} ${a.userName}`.toLowerCase().includes(f.q.toLowerCase()))), [db.audit, f]);
 
-  const actions = useMemo(() => [...new Set(db.audit.map((a) => a.action))].sort().map((a) => ({ value: a, label: plain(a) })), [db.audit]);
+  const actions = useMemo(() => [...new Set(db.audit.map((a) => a.action))].sort().map((a) => ({ value: a, label: actionLabel(a) })), [db.audit]);
   const users = [{ value: 'system', label: 'System' }, ...db.users.map((u) => ({ value: u.id, label: u.name }))];
   const filterText = Object.entries(f).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('; ') || 'None';
 
@@ -71,7 +71,7 @@ export default function Audit() {
         <Table rows={rows.slice(0, limit)} empty="No activity matches the filters" columns={[
           { key: 'at', label: 'When', render: (a) => <span className="text-xs whitespace-nowrap">{fmtDateTime(a.at)}</span> },
           { key: 'u', label: 'User', render: (a) => a.userName },
-          { key: 'a', label: 'Action', render: (a) => <div><div className="text-sm">{plain(a.action)}</div><div className="text-xs text-slate-500">{GROUPS[a.entity] || a.entity}</div></div> },
+          { key: 'a', label: 'Action', render: (a) => <div><div className="text-sm">{actionLabel(a.action)}</div><div className="text-xs text-slate-500">{GROUPS[a.entity] || a.entity}</div></div> },
           { key: 'o', label: 'Outcome', render: (a) => <Badge tone={a.outcome === 'failure' ? 'red' : 'green'}>{a.outcome === 'failure' ? 'Failure' : 'Success'}</Badge> },
           { key: 'd', label: 'Detail', render: (a) => <span className="text-xs">{a.detail}</span> },
           { key: 'c', label: 'Before → after', render: (a) => <AuditDiff before={a.before} after={a.after} /> },

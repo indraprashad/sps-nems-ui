@@ -1,6 +1,6 @@
 import { downloadBytes, escapeCell, fmtDateTime } from '../../../lib/utils';
 import { buildXlsx, XLSX_MIME } from '../../../lib/xlsx';
-import { diffRows } from './AuditDiff';
+import { diffRows } from './diffRows';
 
 const HEADER = ['When', 'User', 'Area', 'Action', 'Outcome', 'Detail', 'Changes', 'Source', 'Entry hash', 'Previous hash'];
 
@@ -22,5 +22,5 @@ export function exportAudit(rows, format, meta) {
     }), XLSX_MIME);
   }
   const csv = [HEADER, ...rows.map(row)].map((r) => r.map(escapeCell).join(',')).join('\r\n');
-  return downloadBytes(`${stamp}.csv`, `﻿${csv}`, 'text/csv;charset=utf-8');
+  return downloadBytes(`${stamp}.csv`, `\uFEFF${csv}`, 'text/csv;charset=utf-8');
 }

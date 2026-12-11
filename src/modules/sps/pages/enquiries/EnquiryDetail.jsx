@@ -15,6 +15,8 @@ import FollowUpModal from './FollowUpModal';
 import ResolveModal from './ResolveModal';
 import { RecordAudit, ReopenHistory, VersionHistory } from './HistoryPanels';
 import { spsPath } from '../../lib/spsPath';
+import { auditView } from '../../lib/audit';
+import useAuditOnce from '../../components/session/useAuditOnce';
 
 export default function EnquiryDetail() {
   const { id } = useParams();
@@ -25,8 +27,11 @@ export default function EnquiryDetail() {
   const [text, setText] = useState('');
   const [stepUpModal, requireStepUp] = useStepUp();
   const e = db.enquiries.find((x) => x.id === id);
+  const visible = !!e && canSeeEnquiry(db, me, e);
+  // Views of Confidential / Trade-sensitive / Strictly Confidential records are logged once per visit (NFR 1.2.4a).
+  useAuditOnce(visible && me ? `${me.id}:${e.id}` : null, auditView, e);
 
-  if (!e || !canSeeEnquiry(db, me, e)) return <Alert tone="red">Enquiry not found or you are not cleared to view it.</Alert>;
+  if (!visible) return <Alert tone="red">Enquiry not found or you are not cleared to view it.</Alert>;
   if (e.status === 'DRAFT') return <Navigate to={spsPath(`/enquiries/${e.id}/edit`)} replace />;
 
   const open = e.status === 'OPEN';

@@ -58,5 +58,5 @@ export function exportPdf(payload) {
 }
 
 export function exportCsv(payload) {
-  return downloadBytes(`${payload.meta.reportId}.csv`, `﻿${buildCsv(payload)}`, 'text/csv;charset=utf-8');
+  return downloadBytes(`${payload.meta.reportId}.csv`, `\uFEFF${buildCsv(payload)}`, 'text/csv;charset=utf-8');
 }

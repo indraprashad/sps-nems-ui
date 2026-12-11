@@ -18,7 +18,7 @@ const ProtectedMain = () => {
             <main
                 className={`flex-1 overflow-y-auto ${isMobile ? 'pt-16' : ''}`}
                 style={{
-                    backgroundImage: 'url(/Group.png)',
+                    backgroundImage: `url(${import.meta.env.BASE_URL}Group.png)`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
                     backgroundAttachment: 'local',

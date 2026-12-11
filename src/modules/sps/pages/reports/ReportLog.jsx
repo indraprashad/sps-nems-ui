@@ -11,9 +11,10 @@ export default function ReportLog({ db }) {
           { key: 'u', label: 'User', render: (r) => r.userName },
           { key: 'id', label: 'Report ID', render: (r) => <span className="font-mono text-xs">{r.reportId}</span> },
           { key: 'n', label: 'Report', render: (r) => r.reportName },
-          { key: 'f', label: 'Format', render: (r) => <Badge tone={r.format === 'view' ? 'gray' : 'blue'}>{r.format}</Badge> },
+          { key: 'f', label: 'Format', render: (r) => <Badge tone={r.format === 'view' ? 'gray' : 'blue'}>{r.format === 'excel' ? 'Excel (.xlsx)' : r.format}</Badge> },
           { key: 'r', label: 'Rows', render: (r) => r.rows },
           { key: 'fl', label: 'Filters', render: (r) => r.filters },
+          { key: 'cl', label: 'Classification', render: (r) => r.classification || '—' },
           { key: 'h', label: 'File hash (SHA-256)', render: (r) => <span className="font-mono text-[10px] break-all">{r.hash || '—'}</span> },
         ]} />
     </Card>

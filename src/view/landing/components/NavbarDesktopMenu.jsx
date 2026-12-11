@@ -33,7 +33,7 @@ const NavbarDesktopMenu = ({ navLinks, activeLink, onNavClick, isAuthenticated, 
 
     <div className="hidden md:flex" style={{ alignItems: 'center', gap: '14px' }}>
       <a
-        href="/manual/NABAS%20User%20Manaul_Inspector%20%26%20Focal%20PersonSupervisor.pdf"
+        href={`${import.meta.env.BASE_URL}manual/NABAS%20User%20Manaul_Inspector%20%26%20Focal%20PersonSupervisor.pdf`}
         download
         style={{
           fontSize: '13px',

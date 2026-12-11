@@ -51,5 +51,7 @@ export const visibleEnquiries = (db, user) =>
   db.enquiries.filter((e) => canSeeEnquiry(db, user, e));
 
 export {
-  canExportClass, canPrintClass, shouldMask, maskEmail, maskPhone, highestClassLabel, HANDLING, LEVELS,
+  canExportClass, canPrintClass, shouldMask, highestClassLabel, HANDLING, LEVELS,
 } from './classification';
+// Masking helpers live in lib/utils (single source); re-exported for convenience.
+export { maskEmail, maskPhone } from './utils';

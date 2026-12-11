@@ -21,6 +21,6 @@ export const logout = async (dispatch) => {
         dispatch({ type: LOGOUT });
         // Hard reload so no in-memory state (React/Redux, module caches, open
         // IndexedDB handles) from the signed-out session lives on in this tab.
-        window.location.replace('/');
+        window.location.replace(import.meta.env.BASE_URL);
     }
 }

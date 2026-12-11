@@ -1,4 +1,4 @@
-import { audit, alertManagers, sendEmail } from '../lib/audit';
+import { audit, alertManagersTpl, sendTemplate } from '../lib/audit';
 import { nowIso, uid, ValidationError } from '../lib/utils';
 import { hasResponseSent } from '../lib/enquiryRules';
 import { codeOf } from '../lib/masters';
@@ -95,7 +95,7 @@ export function requestReopen(db, actor, enquiryId, justification) {
     throw new Error('A reopening request is already pending for this enquiry.');
   db.reopenRequests.push({ id: uid('rq'), enquiryId, requestedBy: actor.id, at: nowIso(), justification: justification.trim(), status: 'PENDING' });
   audit(db, actor, 'REOPEN_REQUESTED', 'enquiry', `${e.ref}: ${justification}`);
-  alertManagers(db, 'Reopening request awaiting approval', `${actor.name} asked to reopen ${e.ref}.`, actor.id);
+  alertManagersTpl(db, 'REOPEN_REQUESTED', { actor: actor.name, ref: e.ref }, actor.id);
 }
 
 export function decideReopen(db, actor, requestId, approve, comment = '') {
@@ -111,5 +111,5 @@ export function decideReopen(db, actor, requestId, approve, comment = '') {
   }
   audit(db, actor, approve ? 'REOPEN_APPROVED' : 'REOPEN_REJECTED', 'enquiry', `${e.ref}${comment ? `: ${comment}` : ''}`);
   const requester = db.users.find((u) => u.id === r.requestedBy);
-  if (requester) sendEmail(db, requester.email, `Reopening ${approve ? 'approved' : 'rejected'}: ${e.ref}`, comment || 'No comment.');
+  if (requester) sendTemplate(db, 'REOPEN_DECIDED', requester.email, { decision: approve ? 'approved' : 'rejected', ref: e.ref, comment: comment || 'No comment.' });
 }

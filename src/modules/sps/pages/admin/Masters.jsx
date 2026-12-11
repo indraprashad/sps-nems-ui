@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useAction, useStore } from '../../store/StoreContext';
+import { useToast } from '../../components/Toast';
 import { setMasterActive, setSortOrder } from '../../actions/masters';
 import { MASTER_TYPES, label, options } from '../../lib/masters';
 import { cls, fmtDate, fmtDateTime } from '../../lib/utils';
@@ -20,7 +21,14 @@ export default function Masters() {
   const [modal, setModal] = useState(null);
   const [confirmToggle, setConfirmToggle] = useState(null);
   const inUse = (m) => db.enquiries.filter((e) => Object.values(e).includes(m.id)).length;
-  const toggle = () => { const m = confirmToggle; act(setMasterActive, [m.id, !m.active], m.active ? 'Deactivated' : 'Activated'); setConfirmToggle(null); };
+  const toast = useToast();
+  const ruleDriven = (m) => !!m?.code && ['origin', 'actionType', 'role'].includes(m.type);
+  const toggle = () => {
+    const m = confirmToggle;
+    const res = act(setMasterActive, [m.id, !m.active], m.active ? 'Deactivated' : 'Activated');
+    if (res.ok && res.result) toast(`Deactivated. Note: ${res.result}`, 'amber');
+    setConfirmToggle(null);
+  };
 
   const rows = db.masters
     .filter((m) => m.type === type && (!q || m.name.toLowerCase().includes(q.toLowerCase()))
@@ -81,7 +89,9 @@ export default function Masters() {
       <ConfirmDialog open={!!confirmToggle} tone={confirmToggle?.active ? 'danger' : 'primary'}
         title={`${confirmToggle?.active ? 'Deactivate' : 'Activate'} “${confirmToggle?.name ?? ''}”?`}
         confirmLabel={confirmToggle?.active ? 'Deactivate value' : 'Activate value'}
-        message={confirmToggle?.active ? 'It will no longer appear in drop-downs for new records. Saved enquiries keep this label. Nothing is deleted.' : 'It will appear in drop-downs for new records again.'}
+        message={confirmToggle?.active
+          ? `It will no longer appear in drop-downs for new records. Saved enquiries keep this label. Nothing is deleted.${ruleDriven(confirmToggle) ? ` Warning: code “${confirmToggle.code}” drives system rules, so records can no longer use them with this value. The last active value of a type cannot be deactivated.` : ''}`
+          : 'It will appear in drop-downs for new records again.'}
         rows={confirmToggle ? [['Master type', MASTER_TYPES.find((t) => t.key === confirmToggle.type)?.label], ['Code', confirmToggle.code || '—'], ['Used by enquiries', String(inUse(confirmToggle))]] : []}
         onConfirm={toggle} onCancel={() => setConfirmToggle(null)} />
     </div>

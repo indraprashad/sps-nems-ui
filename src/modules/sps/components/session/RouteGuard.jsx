@@ -1,24 +1,18 @@
-import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { useStore } from '../../store/StoreContext';
 import { can } from '../../lib/permissions';
-import { audit } from '../../lib/audit';
+import { auditDenied } from '../../lib/audit';
 import { spsPath } from '../../lib/spsPath';
+import useAuditOnce from './useAuditOnce';
 
-const logDenied = (db, actor, path, perm) => audit(db, actor, 'ACCESS_DENIED', 'page', `${path} (needs ${perm})`);
-
-/** Per-page permission check; denied attempts are written to the audit trail. */
+/** Per-page permission check; each denied attempt is written once to the audit trail. */
 export default function RouteGuard({ perm, children }) {
-  const { me, run } = useStore();
+  const { me } = useStore();
   const { pathname } = useLocation();
   const denied = !!perm && !can(me, perm);
 
-  useEffect(() => {
-    if (denied && me) {
-      try { run(logDenied, pathname, perm); } catch { /* audit is best effort */ }
-    }
-  }, [denied, me, pathname, perm, run]);
+  useAuditOnce(denied && me ? `${me.id}:${pathname}:${perm}` : null, auditDenied, perm, pathname);
 
   if (!me) return null;
   if (denied) {

@@ -138,7 +138,7 @@ function App() {
     if (!authenticated) return undefined;
     const onStorage = (e) => {
       if ((e.key === 'token' || e.key === null) && !getStoredToken()?.token) {
-        window.location.replace('/');
+        window.location.replace(import.meta.env.BASE_URL);
       }
     };
     window.addEventListener('storage', onStorage);
@@ -204,11 +204,11 @@ function App() {
           manual-apple
           manual-chrome
           use-local-storage
-          manifest-url="/manifest.webmanifest"
+          manifest-url={`${import.meta.env.BASE_URL}manifest.webmanifest`}
         ></pwa-install>
         <AppErrorBoundary>
           <Suspense fallback={<div className="flex justify-center p-8">Loading...</div>}>
-            <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <BrowserRouter basename={import.meta.env.BASE_URL} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <AppRoutes state={state} />
             </BrowserRouter>
           </Suspense>
